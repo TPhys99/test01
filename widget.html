@@ -244,7 +244,7 @@ body{
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-12-01-0005";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
+const BUILD="v2026-12-01-0043";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
@@ -2984,7 +2984,7 @@ document.addEventListener("click",function(e){
   if(x){ closeChart(); return; }
   if(e.target.id==="chov"){ closeChart(); return; }
   const r=e.target.closest&&e.target.closest("[data-tk]");
-  if(r){ const tk=r.getAttribute("data-tk"); if(tk&&CDATA[tk]!==undefined) openChart(tk); }
+  if(r&&!(r.closest&&r.closest("#sentview"))){ const tk=r.getAttribute("data-tk"); if(tk&&CDATA[tk]!==undefined) openChart(tk); }   /* ★センチメント内のtf/拡縮ボタンはポップアップ対象外 */
 },true);
 document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&CHART_TK) closeChart(); });
 
@@ -3882,10 +3882,10 @@ setInterval(function(){ if(document.hidden) return; try{ wRender(); }catch(e){} 
 /* ===== v1730: 市場センチメント（独立タブ・実数値トレンド表示） ===== */
 (function(){
 var st=document.createElement("style");
-st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0}#sentview .sc h3{margin:0 0 1px;font-size:13px;color:#e9eef5}#sentview .lv{font-size:18px;font-weight:700}#sentview .dt{font-size:10px;color:#9aa4b2;margin-left:6px}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:12px;align-items:start}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
+st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0}#sentview .sc h3{margin:0 0 1px;font-size:13px;color:#e9eef5}#sentview .lv{font-size:18px;font-weight:700}#sentview .dt{font-size:10px;color:#9aa4b2;margin-left:6px}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:12px;align-items:start}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+="@media(min-width:901px){#sentbody .sc{height:430px}#sentbody .sc .cwrap{flex:1 1 auto;min-height:0}#sentbody .sc .cwrap svg{height:100%!important;width:100%}}"+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-12-01-0005: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-12-01-0043: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -4389,7 +4389,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-12-01-0005: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-12-01-0043: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }
@@ -4532,7 +4532,14 @@ function drawDual(){
   var sp=(SENTD.sp&&SENTD.sp.pts)||[];
   var d0=SENTWIN.d0, d1=SENTWIN.d1;
   /* ★共通窓を厳守（BBARのみ右端を延長すると他カードと軸がずれる） */
-  var pts=a.pts.map(function(p){ return [p[0], (+p[1])-(+p[3])]; });   /* ★ブルベア比率 = BULLS − BEARS(%) */
+  var _bbtf=((SENTD.daily.BBAR&&SENTD.daily.BBAR.view&&SENTD.daily.BBAR.view.tf)||"d");
+  var _ap=a.pts.map(function(p){ return [p[0], +p[1], +p[3]]; });
+  if(_bbtf!=="d"){ var _ao=[], _ck=null;
+    _ap.forEach(function(p){ var k=p[0];
+      if(_bbtf==="m"){ k=k.slice(0,7); } else { var _dd2=new Date(k+"T00:00:00Z"); var _dw=(_dd2.getUTCDay()+6)%7; k=new Date(_dd2.getTime()-_dw*864e5).toISOString().slice(0,10); }
+      if(k!==_ck){ _ck=k; _ao.push([k,p[1],p[2]]); } else { var _q=_ao[_ao.length-1]; _q[1]=p[1]; _q[2]=p[2]; } });
+    _ap=_ao; }
+  var pts=_ap.map(function(p){ return [p[0], (+p[1])-(+p[2])]; });   /* ★ブルベア比率 = BULLS − BEARS(%) */
   if(d0) pts=pts.filter(function(p){ return p[0]>=d0&&p[0]<=d1; });
   if(pts.length<2) return;
   var W=860,H=360,L=58,R=62,T=16,B=44,pw=W-L-R,ph=H-T-B;
@@ -4595,16 +4602,9 @@ function drawDual(){
   var vix=(SENTD.daily.VIX&&SENTD.daily.VIX.pts)||[];
   var days=vix.map(function(p){ return p[0]; }).filter(function(dd){ return dd>=(d0||pts[0][0])&&dd<=(d1||pts[pts.length-1][0]); });
   if(!days.length) days=pts.map(function(p){ return p[0]; });
-  var seen={}, cands=[];
-  days.forEach(function(dd){ var mk=dd.slice(0,7), dnum=+dd.slice(8,10); if(!seen[mk]) seen[mk]={};
-    if(dnum<=15&&!seen[mk].a){ seen[mk].a=1; cands.push(dd); } if(dnum>=16&&!seen[mk].b){ seen[mk].b=1; cands.push(dd); } });
-  var step=Math.max(1,Math.ceil(cands.length/Math.max(2,Math.floor(pw/52)))), sel=[];
-  for(var q=0;q<cands.length;q+=step) sel.push(cands[q]);
-  var ends=[days[0],days[days.length-1]]; ends.forEach(function(e){ if(sel.indexOf(e)<0) sel.push(e); });
-  var used=[], ticks=[];
-  function take(dd){ var x=X(dd); if(!isFinite(x)||x<L-1||x>W-R+1) return;
-    for(var z=0;z<used.length;z++){ if(Math.abs(used[z]-x)<62) return; } used.push(x); ticks.push({d:dd,x:x}); }
-  ends.forEach(take); sel.sort().forEach(take);
+  var ticks=sentXTicks(d0||pts[0][0], d1||pts[pts.length-1][0]).map(function(dd){ return {d:dd,x:X(dd)}; }).filter(function(t){ return isFinite(t.x)&&t.x>=L-1&&t.x<=W-R+1; });
+  if(!ticks.length&&days.length){ ticks=[{d:days[0],x:X(days[0])},{d:days[days.length-1],x:X(days[days.length-1])}]; }
+  for(var _z2=1;_z2<ticks.length;_z2++){ if(ticks[_z2].x-ticks[_z2-1].x<46){ ticks.splice(_z2,1); _z2--; } }
   ticks.sort(function(a2,b2){ return a2.x-b2.x; });
   ticks.forEach(function(tk,ti){ var anch="middle", tx=tk.x;
     if(ti===0){ anch="start"; tx=Math.max(L,tk.x); } if(ti===ticks.length-1){ anch="end"; tx=Math.min(W-R,tk.x); }
@@ -4701,24 +4701,12 @@ function drawIC(key){
     if(vis2.length>1) vis=vis2;
   }
   /* ★横軸は全カード共通（VIX日付軸）: ラベル位置も日付から算出＝カード間で完全一致 */
-  var cands=[], mseen={};
   var tbase=(vixRef&&vixRef.length>1)? vixRef.map(function(p){ return p[0]; }) : vis.map(function(p){ return p[0]; });
   var inday=tbase.filter(function(d0x){ return d0x>=_w0d&&d0x<=_w1d; });
   if(!inday.length) inday=vis.map(function(p){ return p[0]; }).filter(function(d0x){ return d0x>=_w0d&&d0x<=_w1d; });
-  inday.forEach(function(dt){ var mk=dt.slice(0,7), dd=+dt.slice(8,10);
-    if(!mseen[mk]) mseen[mk]={};
-    if(dd<=15&&!mseen[mk].a){ mseen[mk].a=1; cands.push(dt); }
-    if(dd>=16&&!mseen[mk].b){ mseen[mk].b=1; cands.push(dt); } });
-  var sel=[], N2=Math.max(2,Math.floor((W-R-L)/52)), stp=Math.max(1,Math.ceil(cands.length/N2));
-  for(var k2=0;k2<cands.length;k2+=stp) sel.push(cands[k2]);
-  var _ends=[]; if(inday.length){ _ends=[inday[0],inday[inday.length-1]]; }
-  _ends.forEach(function(e){ if(sel.indexOf(e)<0) sel.push(e); });
-  var _used=[], ticks=[];
-  function _take(dt){ var xx=XD(dt); if(!isFinite(xx)||xx<L-1||xx>W-R+1) return;
-    for(var q=0;q<_used.length;q++){ if(Math.abs(_used[q]-xx)<62) return; }
-    _used.push(xx); ticks.push({d:dt,x:xx}); }
-  _ends.forEach(_take);
-  sel.sort(); sel.forEach(_take);
+  var ticks=sentXTicks(_w0d,_w1d).map(function(dt){ return {d:dt,x:XD(dt)}; }).filter(function(t){ return isFinite(t.x)&&t.x>=L-1&&t.x<=W-R+1; });
+  if(!ticks.length&&inday.length){ ticks=[{d:inday[0],x:XD(inday[0])},{d:inday[inday.length-1],x:XD(inday[inday.length-1])}]; }
+  for(var _z=1;_z<ticks.length;_z++){ if(ticks[_z].x-ticks[_z-1].x<46){ ticks.splice(_z,1); _z--; } }   /* ★文字重なり防止 */
   ticks.sort(function(a,b){ return a.x-b.x; });
   ticks.forEach(function(tk,ti){
     var xx=tk.x, isF=(ti===0), isL=(ti===ticks.length-1), anch="middle", tx=xx;
@@ -4819,6 +4807,38 @@ function sentZoomWin(f){   /* 共通窓を中央基準で拡縮（日付空間�
   sentRedrawAll();
 }
 function zoomIC(key,f){ sentZoomWin(f); }   /* ★−＋/ホイール/拡縮はすべて日付空間で統一運用（index座標の混在を根絶） */
+function sentXTicks(d0,d1){   /* ★倍率に応じたX軸目盛り（日付のみで決定＝全カード完全一致） */
+  try{
+    var vix=(SENTD.daily.VIX&&SENTD.daily.VIX.pts)||[];
+    var days=vix.map(function(p){ return p[0]; }).filter(function(x){ return x>=d0&&x<=d1; });
+    if(days.length<2) return [];
+    var spanD=Math.max(1,(new Date(d1+"T00:00:00Z")-new Date(d0+"T00:00:00Z"))/864e5);
+    var MAXL=12, stepD=Math.max(1,Math.ceil(spanD/MAXL));
+    var out=[days[0]], lastT=new Date(days[0]+"T00:00:00Z").getTime();
+    for(var i=1;i<days.length;i++){ var t=new Date(days[i]+"T00:00:00Z").getTime();
+      if(t-lastT>=stepD*864e5-432e5){ out.push(days[i]); lastT=t; } }
+    if(out[out.length-1]!==days[days.length-1]) out.push(days[days.length-1]);
+    return out;
+  }catch(e){ return []; }
+}
+function arrangeChartHeads(){   /* ★＋−ボタンを日足/週足/月足の右側へ（同一行ヘッダ） */
+  try{
+    var cards=document.querySelectorAll('#sentbody .sc');
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i]; if(c.__headed) continue;
+      var cw=c.querySelector('.cwrap'); if(!cw) continue;
+      var tf=c.querySelector('.tf-ctl'), ic=cw.querySelector('.ic-ctl');
+      if(!tf&&!ic) continue;
+      var head=document.createElement('div'); head.className='chart-head';
+      if(tf&&tf.parentNode) tf.parentNode.removeChild(tf);
+      if(ic&&ic.parentNode) ic.parentNode.removeChild(ic);
+      if(tf) head.appendChild(tf);
+      if(ic) head.appendChild(ic);
+      cw.parentNode.insertBefore(head,cw);
+      c.__headed=1;
+    }
+  }catch(e){}
+}
 function sentMasterWin(){   /* ★全カード共通窓の唯一の決定者（VIX実データ最新日基準） */
   var last=null;
   try{ var v=SENTD.daily.VIX; if(v&&v.pts&&v.pts.length){ var vd=v.pts[v.pts.length-1][0]; if(vd) last=vd; } }catch(e){}
@@ -5063,6 +5083,7 @@ function sentRender(){
   sec_AAII1=sect("AAIIセンチメント①",aaLV,aaAS,aaBody);
   out=sec_CNN+sec_BBAR+sec_VIX+sec_PCC+sec_AAII1+sec_AAII2+sec_US10Y;
   el.innerHTML=out;
+  try{ arrangeChartHeads(); }catch(eH){}
   try{ [0,120,900,2500,5000,9000,15000,22000,30000].forEach(function(t){ setTimeout(unifySentHeights,t); }); }catch(e){}
   ["VIX","PCC","US10Y","CNNF"].forEach(function(k){ var d=SENTD.daily&&SENTD.daily[k]; if(d&&d.pts&&d.pts.length>1){ try{ drawIC(k); attachIC(k); }catch(eD){ window.__DRAWERR=window.__DRAWERR||{}; window.__DRAWERR[k]=eD.message; } } });
   if(SENTD.aaii2&&SENTD.aaii2.pts&&SENTD.aaii2.pts.length>1){ drawIC("AAII2"); attachIC("AAII2"); }

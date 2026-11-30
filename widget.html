@@ -244,7 +244,7 @@ body{
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-11-30-1738";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
+const BUILD="v2026-11-30-1839";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
@@ -3885,7 +3885,7 @@ var st=document.createElement("style");
 st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0}#sentview .sc h3{margin:0 0 1px;font-size:13px;color:#e9eef5}#sentview .lv{font-size:18px;font-weight:700}#sentview .dt{font-size:10px;color:#9aa4b2;margin-left:6px}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:12px;align-items:start}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:2px 0 0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+="@media(min-width:901px){#sentbody .sc{height:430px}#sentbody .sc .cwrap{flex:1 1 auto;min-height:0}#sentbody .sc .cwrap svg{height:100%!important;width:100%}}"+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-11-30-1738: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-11-30-1839: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -4389,7 +4389,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-11-30-1738: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-11-30-1839: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }
@@ -4454,7 +4454,7 @@ function sentInitWin(){
   SENTWIN.d0=null; SENTWIN.d1=null;
   var best=(SENTD.daily.VIX&&SENTD.daily.VIX.pts&&SENTD.daily.VIX.pts.length>1)? SENTD.daily.VIX.pts : null;   /* ★X軸の基準はVIXに固定（ユーザー指定） */
   if(!best) ["VIX","PCC","US10Y","CNNF"].forEach(function(k){ var d=SENTD.daily[k]; if(d&&d.pts&&d.pts.length>(best?best.length:0)) best=d.pts; });
-  if(SENTD.aaii2&&SENTD.aaii2.pts&&SENTD.aaii2.pts.length>(best?best.length:0)) best=SENTD.aaii2.pts;
+  /* ★窓の基準はVIXに固定（AAII2等の長期系列で上書きしない＝全カード軸一致の前提） */
   if(!best||best.length<2) return;
   var d1=best[best.length-1][0];
   var d0=new Date(new Date(d1+"T00:00:00Z").getTime()-183*864e5).toISOString().slice(0,10);   /* 過去6か月 */
@@ -4531,7 +4531,7 @@ function drawDual(){
   var a=SENTD.aaii2; if(!a||!a.pts||a.pts.length<2) return;
   var sp=(SENTD.sp&&SENTD.sp.pts)||[];
   var d0=SENTWIN.d0, d1=SENTWIN.d1;
-  var _lastA=a.pts[a.pts.length-1][0]; if(!d1||d1<_lastA) d1=_lastA;   /* ★週次の最新調査日が窓外に出ないよう延長（ヘッダ値とグラフ最終棒を一致） */
+  /* ★共通窓を厳守（BBARのみ右端を延長すると他カードと軸がずれる） */
   var pts=a.pts.map(function(p){ return [p[0], (+p[1])-(+p[3])]; });   /* ★ブルベア比率 = BULLS − BEARS(%) */
   if(d0) pts=pts.filter(function(p){ return p[0]>=d0&&p[0]<=d1; });
   if(pts.length<2) return;
@@ -4543,6 +4543,7 @@ function drawDual(){
   var rv=pts.map(function(p){ return p[1]; });
   var rmn=Math.min.apply(null,rv), rmx=Math.max.apply(null,rv);
   rmn=Math.min(rmn,-22); rmx=Math.max(rmx,22);   /* ★黄色帯を-20%以下に変更したため下限を確保 */
+  if(SENTD.__dualY&&isFinite(SENTD.__dualY.mn)&&isFinite(SENTD.__dualY.mx)&&SENTD.__dualY.mx>SENTD.__dualY.mn){ rmn=SENTD.__dualY.mn; rmx=SENTD.__dualY.mx; }   /* ★縦軸ホイール操作を反映 */
   var pad=Math.max(2,(rmx-rmn)*0.08); rmn-=pad; rmx+=pad;
   function YR(v){ return T+ph*(1-(v-rmn)/(rmx-rmn)); }
   var spw=sp.filter(function(p){ return p[0]>=(d0||pts[0][0])&&p[0]<=(d1||pts[pts.length-1][0]); });
@@ -4612,6 +4613,32 @@ function drawDual(){
   g+="<text x=\""+(L+6)+"\" y=\""+(T+12)+"\" fill=\"#e9eef5\" font-size=\"11\" font-weight=\"700\">S&amp;P500</text>";   /* ★左軸=S&P500 */
   g+="<text x=\""+(W-R-6)+"\" y=\""+(T+12)+"\" text-anchor=\"end\" fill=\"#2e9e5b\" font-size=\"11\" font-weight=\"700\">ブルベア比率</text>";   /* ★右軸=ブルベア比率 */
   host.innerHTML="<svg viewBox=\"0 0 "+W+" "+H+"\" preserveAspectRatio=\"xMidYMid meet\" style=\"width:100%;height:100%;display:block\">"+g+"</svg>";
+  try{ if(!host.__dualBound){ host.__dualBound=1;
+    host.addEventListener("wheel",function(e){ e.preventDefault();
+      var rr=host.getBoundingClientRect(), sx=(e.clientX-rr.left)*860/Math.max(1,rr.width), sy=(e.clientY-rr.top)*360/Math.max(1,rr.height);
+      var dir=e.deltaY>0?1:-1;
+      if(sx>=846||sx<=56){ zoomYLocal("BBAR",dir); return; }        /* 縦軸=Y拡縮 */
+      if(sy>=316){ sentZoomWin(dir>0?1.09:0.92); return; }           /* 横軸=X拡縮 */
+      if(!SENTWIN.d0||!SENTWIN.d1) return;                           /* プロット=横移動 */
+      var sp=new Date(SENTWIN.d1+"T00:00:00Z").getTime()-new Date(SENTWIN.d0+"T00:00:00Z").getTime(), dd=sp*0.12*dir, mx=null;
+      try{ var v9=SENTD.daily.VIX; if(v9&&v9.pts&&v9.pts.length) mx=v9.pts[v9.pts.length-1][0]; }catch(e){}
+      if(dd>0&&mx){ var lim=(new Date(mx+"T00:00:00Z").getTime()-new Date(SENTWIN.d1+"T00:00:00Z").getTime()); if(dd>lim) dd=Math.max(0,lim); }
+      if(dd===0) return;
+      SENTWIN.d0=new Date(new Date(SENTWIN.d0+"T00:00:00Z").getTime()+dd).toISOString().slice(0,10);
+      SENTWIN.d1=new Date(new Date(SENTWIN.d1+"T00:00:00Z").getTime()+dd).toISOString().slice(0,10);
+      window.__SENT_USER=1; window.__SENT_OPSRC=null; sentRedrawAll();
+    },{passive:false});
+    var dp=null;
+    host.addEventListener("pointerdown",function(e){ var rr=host.getBoundingClientRect(), sx=(e.clientX-rr.left)*860/Math.max(1,rr.width);
+      if(sx>=846||!SENTWIN.d0) return; dp={x:e.clientX,d0:SENTWIN.d0,d1:SENTWIN.d1,pw:Math.max(1,rr.width-70)}; try{ host.setPointerCapture(e.pointerId); }catch(e2){} });
+    host.addEventListener("pointermove",function(e){ if(!dp) return;
+      var span=new Date(dp.d1+"T00:00:00Z").getTime()-new Date(dp.d0+"T00:00:00Z").getTime(), dd=(dp.x-e.clientX)/dp.pw*span;
+      SENTWIN.d0=new Date(new Date(dp.d0+"T00:00:00Z").getTime()+dd).toISOString().slice(0,10);
+      SENTWIN.d1=new Date(new Date(dp.d1+"T00:00:00Z").getTime()+dd).toISOString().slice(0,10);
+      window.__SENT_USER=1; window.__SENT_OPSRC=null; sentRedrawAll(); });
+    host.addEventListener("pointerup",function(){ dp=null; });
+  } }catch(e){}
+  try{ window.__BBARZOOM=function(dir){ return zoomYLocal("BBAR",dir?1:-1); }; }catch(e){}
   window.__DUAL={ratio:pts[pts.length-1][1], last:pts[pts.length-1][0], sp:spw.length?spw[spw.length-1][1]:null, n:pts.length, yBandY:+YR(-20).toFixed(1), yTop20:+YR(-20).toFixed(1), bandLabX:_blX, bandFont:13, bandLabY:+_blY, colUp:"#2e9e5b", colDn:"#e05252", rticks:rtk, spOk:spOk, spN:spw.length, spSrc:(SENTD.sp&&SENTD.sp.src)||"", rmn:+rmn.toFixed(2), rmx:+rmx.toFixed(2)};
 }
 
@@ -4625,8 +4652,7 @@ function drawIC(key){
   if(!c2){ raw=raw.filter(function(p){ return p&&p.length>=2&&isFinite(+p[1]); }); if(raw.length<2){ try{ window.__DRAWERR=window.__DRAWERR||{}; window.__DRAWERR[key]="<2 finite rows"; }catch(e){} return; } }
   if(!c2&&raw[0]&&raw[0].length===2) raw=mkCC(raw);   /* 2列系列は自動でローソク化 */
   var pts=(!c2&&raw[0]&&raw[0].length===5)? aggPts(raw,tf) : raw;
-  sentInitWin();
-  if(SENTWIN.d0&&!window.__SENT_USER){ var _sp=(new Date(SENTWIN.d1)-new Date(SENTWIN.d0))/864e5; if(_sp>400){ SENTWIN.d0=new Date(new Date(SENTWIN.d1+"T00:00:00Z").getTime()-183*864e5).toISOString().slice(0,10); } }   /* ★非操作時の窓は6か月に固定（モバイルの誤スクロール拡張を根絶） */
+  sentMasterWin();   /* ★共通窓はVIX/AAII/SPの最新日のみから決定（各カードが窓を動かさない＝全カード軸一致） */
   /* ★根本修正: 空ローソク（NaN）パディングは描画用コピー draw にのみ施し、d.pts は常にクリーン実データ。
      過去Bug: d.ptsへNaNスロットを保存→aggPts/syncViews/ズームが汚染→CNN操作後に空表示（v0206〜v0221の再発源） */
   var draw=pts.filter(function(p){ return p&&p.length>=2&&(isFinite(+p[1])||isFinite(+p[4])); });
@@ -4639,12 +4665,12 @@ function drawIC(key){
     var first=draw[0][0], last=draw[draw.length-1][0];
     var t0=new Date(SENTWIN.d0+"T00:00:00Z").getTime(), e0=new Date(first+"T00:00:00Z").getTime();
     var pre=[];
-    while(t0<e0-sm/2&&guard++<400){ pre.push(new Date(t0).toISOString().slice(0,10)); t0+=sm; }
+    while(t0<e0-sm/2&&guard++<2000){ pre.push(new Date(t0).toISOString().slice(0,10)); t0+=sm; }
     pre.reverse().forEach(function(t){ draw.unshift([t,NaN,NaN,NaN,NaN]); });
     if(draw[0][0]!==SENTWIN.d0) draw.unshift([SENTWIN.d0,NaN,NaN,NaN,NaN]);   /* ★先端をd0に厳密一致（±1日ズレ廃絶） */
     var t1=new Date(last+"T00:00:00Z").getTime(), e1=new Date(SENTWIN.d1+"T00:00:00Z").getTime();
     guard=0;
-    while(t1<e1-sm/2&&guard++<400){ t1+=sm; draw.push([new Date(t1).toISOString().slice(0,10),NaN,NaN,NaN,NaN]); }
+    while(t1<e1-sm/2&&guard++<2000){ t1+=sm; draw.push([new Date(t1).toISOString().slice(0,10),NaN,NaN,NaN,NaN]); }
     if(draw[draw.length-1][0]!==SENTWIN.d1) draw.push([SENTWIN.d1,NaN,NaN,NaN,NaN]);   /* ★末尾をd1に厳密一致 */
   }
   draw.sort(function(a,b){ return a[0]<b[0]?-1:(a[0]>b[0]?1:0); });   /* ★draw を日付昇順に保証（X軸ラベル崩れを根絶） */
@@ -4816,6 +4842,30 @@ function sentZoomWin(f){   /* 共通窓を中央基準で拡縮（日付空間�
   sentRedrawAll();
 }
 function zoomIC(key,f){ sentZoomWin(f); }   /* ★−＋/ホイール/拡縮はすべて日付空間で統一運用（index座標の混在を根絶） */
+function sentMasterWin(){   /* ★全カード共通窓の唯一の決定者（VIX実データ最新日基準） */
+  var last=null;
+  try{ var v=SENTD.daily.VIX; if(v&&v.pts&&v.pts.length){ var vd=v.pts[v.pts.length-1][0]; if(vd) last=vd; } }catch(e){}
+  try{ var a=SENTD.aaii2; if(a&&a.pts&&a.pts.length){ var ad=a.pts[a.pts.length-1][0]; if(ad&&(!last||ad>last)) last=ad; } }catch(e){}
+  try{ var sp=SENTD.sp&&SENTD.sp.pts; if(sp&&sp.length){ var sd=sp[sp.length-1][0]; if(sd&&(!last||sd>last)) last=sd; } }catch(e){}
+  if(!last){ sentInitWin(); return; }
+  if(!window.__SENT_USER){ SENTWIN.d1=last; SENTWIN.d0=new Date(new Date(last+"T00:00:00Z").getTime()-183*864e5).toISOString().slice(0,10); }
+}
+function zoomYLocal(key,dir){   /* ★縦軸ホイール: そのカードの縦スケールのみ変更（横軸は不変） */
+  try{
+    if(key==="BBAR"){
+      var mn2,mx2, z2=SENTD.__dualY;
+      if(z2){ mn2=z2.mn; mx2=z2.mx; } else { var D2=window.__DUAL||{}; mn2=D2.rmn; mx2=D2.rmx; }
+      if(!isFinite(mn2)||!isFinite(mx2)||mx2<=mn2) return false;
+      var mid2=(mn2+mx2)/2, half2=(mx2-mn2)/2*(dir>0?1.10:1/1.10);
+      SENTD.__dualY={mn:mid2-half2,mx:mid2+half2}; try{ drawDual(); }catch(e){ return false; } return true;
+    }
+    var d=(key==="AAII2")?SENTD.aaii2:SENTD.daily[key]; if(!d||!d.view) return false;
+    var vw=d.view, mn=vw.lymn, mx=vw.lymx;
+    if(!isFinite(mn)||!isFinite(mx)||mx<=mn){ return false; }
+    var mid=(mn+mx)/2, half=(mx-mn)/2*(dir>0?1.10:1/1.10);
+    vw.auto=false; vw.ymn=mid-half; vw.ymx=mid+half; drawIC(key); return true;
+  }catch(e){ return false; }
+}
 function attachIC(key){
   var d=(key==="AAII2")?SENTD.aaii2:SENTD.daily[key], host=document.getElementById("ch_"+key);
   if(!d||!host||!d.pts||d.pts.length<2) return;
@@ -4861,8 +4911,20 @@ function attachIC(key){
   host.addEventListener("pointerup",up); host.addEventListener("pointercancel",up);
   var __lastW=0;
   host.addEventListener("wheel",function(e){ e.preventDefault();
-    var now=Date.now(); if(now-__lastW<40) return; __lastW=now;   /* 40ms以内の連続発火のみ間引き（最終発火は必ず同時実行） */
-    zoomIC(key, e.deltaY>0?1.09:0.92);   /* ★1スクロールの変化量を半減 */
+    var now=Date.now(); if(now-__lastW<40) return; __lastW=now;
+    var rr=host.getBoundingClientRect();
+    var sx=(e.clientX-rr.left)*860/Math.max(1,rr.width), sy=(e.clientY-rr.top)*360/Math.max(1,rr.height);
+    var dir=e.deltaY>0?1:-1;
+    if(sx>=846||sx<=56){ zoomYLocal(key,dir); return; }          /* ①縦軸の上＝縦拡縮（そのカードのみ） */
+    if(sy>=316){ sentZoomWin(dir>0?1.09:0.92); return; }         /* ②横軸の上＝横拡縮（全カード共通） */
+    if(!SENTWIN.d0||!SENTWIN.d1) return;                          /* ③プロット内＝横移動（拡縮しない） */
+    var _sp2=new Date(SENTWIN.d1+"T00:00:00Z").getTime()-new Date(SENTWIN.d0+"T00:00:00Z").getTime();
+    var _dd=_sp2*0.12*dir;
+    var _maxD=null; try{ var _v9=SENTD.daily.VIX; if(_v9&&_v9.pts&&_v9.pts.length) _maxD=_v9.pts[_v9.pts.length-1][0]; }catch(e){}
+    if(_dd>0&&_maxD){ var _lim=(new Date(_maxD+"T00:00:00Z").getTime()-new Date(SENTWIN.d1+"T00:00:00Z").getTime()); if(_dd>_lim) _dd=Math.max(0,_lim); }   /* ★右端で窓幅が縮むのを防止（移動のみ） */
+    SENTWIN.d0=new Date(new Date(SENTWIN.d0+"T00:00:00Z").getTime()+_dd).toISOString().slice(0,10);
+    SENTWIN.d1=new Date(new Date(SENTWIN.d1+"T00:00:00Z").getTime()+_dd).toISOString().slice(0,10);
+    window.__SENT_USER=1; window.__SENT_OPSRC=null; sentRedrawAll();
   },{passive:false});
 }
 document.addEventListener("click",function(e){

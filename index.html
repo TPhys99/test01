@@ -254,7 +254,7 @@ footer b{color:var(--tx)}
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-12-01-1716";
+const BUILD="v2026-12-01-2040";
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
 /* items: [表示名, ティッカー, 強調(任意 "hl"), 分配金込み(任意 "dv")] */
@@ -3771,10 +3771,10 @@ try{
 /* ===== v1730: 市場センチメント（独立タブ・実数値トレンド表示） ===== */
 (function(){
 var st=document.createElement("style");
-st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 1px;font-size:13px;color:#e9eef5}#sentview .lv{font-size:18px;font-weight:700}#sentview .dt{font-size:10px;color:#9aa4b2;margin-left:6px}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
+st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 1px;font-size:13px;color:#e9eef5}#sentview .lv{font-size:18px;font-weight:700}#sentview .dt{font-size:10px;color:#9aa4b2;margin-left:6px}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;flex:0 0 auto}#sentview .sc .hd .dt{margin-left:0}#sentview .sc .aleg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}#sentview .sc .a2v{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#e9eef5}#sentview .sc .a2v i{width:9px;height:9px;border-radius:2px;display:inline-block}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-12-01-1716: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-12-01-2040: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -4278,7 +4278,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-12-01-1716: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-12-01-2040: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }
@@ -4450,6 +4450,12 @@ function drawDual(){
   var pad=Math.max(2,(rmx-rmn)*0.08); rmn-=pad; rmx+=pad;
   function YR(v){ return T+ph*(1-(v-rmn)/(rmx-rmn)); }
   var spw=sp.filter(function(p){ return p[0]>=(d0||pts[0][0])&&p[0]<=(d1||pts[pts.length-1][0]); });
+  if(_bbtf!=="d"&&spw.length>1){   /* ★S&P500も日足/週足/月足に追従（各期間の終値） */
+    var _so=[],_sk=null;
+    spw.forEach(function(p){ var k=p[0];
+      if(_bbtf==="m"){ k=k.slice(0,7); } else { var _d3=new Date(k+"T00:00:00Z"); var _w3=(_d3.getUTCDay()+6)%7; k=new Date(_d3.getTime()-_w3*864e5).toISOString().slice(0,10); }
+      if(k!==_sk){ _sk=k; _so.push([k,p[1]]); } else { _so[_so.length-1][1]=p[1]; } });
+    spw=_so; }
   var smn=Infinity,smx=-Infinity; spw.forEach(function(p){ if(p[1]<smn)smn=p[1]; if(p[1]>smx)smx=p[1]; });
   var spOk=isFinite(smn)&&isFinite(smx)&&spw.length>1;   /* ★S&Pが無い時は左軸を描かない（0〜1の偽目盛りを出さない） */
   if(!spOk){ smn=0; smx=1; }
@@ -4576,7 +4582,13 @@ function drawIC(key){
   function XD(ds){ var t=new Date(ds+"T00:00:00Z").getTime(); return L+pw*((t-_t0w)/Math.max(1,_t1w-_t0w)); }
   function X(i){ var p=vis[i]; if(p&&p[0]&&_t1w>_t0w) return XD(p[0]); return L+pw*(vis.length<2?0.5:i/(vis.length-1)); }
   function Y(v){ return T+ph*(1-(v-mn)/(mx-mn)); }
-  var bw=Math.max(2,Math.min(14,pw/_spanD*0.62));
+  var bw=(function(){
+    var ds=[]; for(var q1=1;q1<vis.length;q1++){ var g1=(new Date(vis[q1][0]+"T00:00:00Z")-new Date(vis[q1-1][0]+"T00:00:00Z"))/864e5; if(g1>0) ds.push(g1); }
+    ds.sort(function(x1,y1){ return x1-y1; });
+    var gapD=ds.length? ds[Math.floor(ds.length/2)] : 1;   /* 中央値間隔（日） */
+    var px=gapD*(pw/Math.max(1,_spanD));                  /* 1本あたりの実ピクセル間隔 */
+    return Math.max(2,Math.min(26,px*0.66));               /* ★週足/月足では間隔に比例して太く */
+  })();
   var g="", NT2=c2? 11:5, grid="";
   for(var t=0;t<NT2;t++){ var vv=mn+(mx-mn)*t/(NT2-1), yy=Y(vv);
     grid+="<line x1=\""+L+"\" x2=\""+(W-R)+"\" y1=\""+yy.toFixed(1)+"\" y2=\""+yy.toFixed(1)+"\" stroke=\""+(c2?"#e9eef5":"#232a32")+"\" stroke-width=\""+(c2?"1.2":"1")+"\" stroke-opacity=\""+(c2?"0.85":"1")+"\"/>";
@@ -4881,8 +4893,8 @@ function aaiiHigh(v,cls,label,dt){
   if(!(v>0)) return "<div class=\"arow\"><span class=\"adate\">"+label+"</span><span style=\"color:#888;font-size:10px\">蓄積中…（訪問ごとに履歴を保存）</span></div>";
   return "<div class=\"arow\"><span class=\"adate\">"+label+"</span><div class=\"abar\"><span class=\""+cls+"\" style=\"width:"+(v/60*100)+"%\">"+v+"%</span></div><span class=\"adate\" style=\"width:auto;margin-left:6px\">"+(dt?"Week Ending "+aaiiUS(dt):"")+"</span></div>";
 }
-function sect(t,lv,asof,body){
-  return "<div class=\"sc\"><h3>"+esc0(t)+"</h3><span class=\"lv\">"+esc0(lv)+"</span><span class=\"dt\">"+esc0(asof||"")+"</span>"+body+"</div>";
+function sect(t,lv,asof,body,raw){
+  return "<div class=\"sc\"><h3>"+esc0(t)+"</h3><div class=\"hd\"><span class=\"lv\">"+(raw? lv : esc0(lv))+"</span><span class=\"dt\">"+esc0(asof||"")+"</span></div>"+body+"</div>";
 }
 
 function unifySentHeights(){
@@ -4924,12 +4936,21 @@ function sentRender(){
   } else bbBody="<div class=\"wait\">"+(bb.err?"取得できません <span class=\"sb\" data-retry=\"bbar\">再試行</span>":"取得中…")+"</div>";
   var aa2=SENTD.aaii2, aa2Body;
   if(aa2&&aa2.pts&&aa2.pts.length>1){
-    aa2Body="<div class=\"aleg\" style=\"margin-bottom:6px\"><span><i class=\"abull\"></i>Bullish 強気</span><span><i class=\"aneu\"></i>Neutral 中立</span><span><i class=\"abear\"></i>Bearish 弱気</span></div>"
+    aa2Body="<div class=\"aleg\" style=\"margin:0 0 2px\"><span><i class=\"abull\"></i>Bullish 強気</span><span><i class=\"aneu\"></i>Neutral 中立</span><span><i class=\"abear\"></i>Bearish 弱気</span></div>"
         +"<div class=\"cwrap\"><div id=\"ch_AAII2\"></div>"
         +"<div class=\"ic-ctl\"><button type=\"button\" data-tk=\"AAII2\" data-a=\"zl\">−</button><button type=\"button\" data-tk=\"AAII2\" data-a=\"zr\">＋</button></div></div>";
   } else aa2Body="<div class=\"wait\">"+(aa2&&aa2.err?"取得できません <span class=\"sb\" data-retry=\"aaii\">再試行</span>":"取得中…（過去3年分）")+"</div>";
   var _a2l=(aa2&&aa2.pts&&aa2.pts.length>1)? aa2.pts[aa2.pts.length-1][0] : "";
-  sec_AAII2=sect("AAIIセンチメント②",(_a2l? "Week Ending "+(+_a2l.slice(5,7))+"/"+(+_a2l.slice(8,10))+"/"+_a2l.slice(0,4) : "-"),aa2&&aa2.pts.length? aa2.pts[aa2.pts.length-1][0]:"",aa2Body);
+  /* ★AAII② 見出し: 最新週の Bullish / Neutral / Bearish を表示 */
+  var _a2last=(aa2&&aa2.pts&&aa2.pts.length>1)? aa2.pts[aa2.pts.length-1] : null;
+  var _a2tv="";
+  if(_a2last){ var _b9=+_a2last[1], _n9=+_a2last[2], _s9=+_a2last[3];
+    if(isFinite(_b9)&&isFinite(_n9)&&isFinite(_s9)){
+      _a2tv='<span class="a2v"><i class="abull"></i>Bullish '+_b9.toFixed(1)+'%</span>'
+          +'<span class="a2v"><i class="aneu"></i>Neutral '+_n9.toFixed(1)+'%</span>'
+          +'<span class="a2v"><i class="abear"></i>Bearish '+_s9.toFixed(1)+'%</span>';
+    } }
+  sec_AAII2=sect("AAIIセンチメント②",(_a2tv||"取得中…"),(_a2last?_a2last[0]:""),aa2Body,true);   /* ★HTML描画 */
   /* ★見出し: 左軸=S&P500数値 / 右軸=ブルベア比率数値（内訳としてBULLS・BEARS） */
   var _spLv=null, _spPts=(SENTD.sp&&SENTD.sp.pts)||[];
   if(_spPts.length){ var _sl=_spPts[_spPts.length-1]; if(_sl&&isFinite(_sl[1])) _spLv=+_sl[1]; }

@@ -244,7 +244,7 @@ body{
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-12-01-2040";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
+const BUILD="v2026-12-01-2124";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
@@ -3885,7 +3885,7 @@ var st=document.createElement("style");
 st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 1px;font-size:13px;color:#e9eef5}#sentview .lv{font-size:18px;font-weight:700}#sentview .dt{font-size:10px;color:#9aa4b2;margin-left:6px}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;flex:0 0 auto}#sentview .sc .hd .dt{margin-left:0}#sentview .sc .aleg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}#sentview .sc .a2v{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#e9eef5}#sentview .sc .a2v i{width:9px;height:9px;border-radius:2px;display:inline-block}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-12-01-2040: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-12-01-2124: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -4389,7 +4389,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-12-01-2040: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-12-01-2124: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }
@@ -4601,7 +4601,8 @@ function drawDual(){
   /* 棒（ブルベア比率） */
   var gaps=[]; for(var k=1;k<pts.length;k++){ gaps.push(new Date(pts[k][0])-new Date(pts[k-1][0])); }
   gaps.sort(function(a2,b2){ return a2-b2; });
-  var bw=Math.max(3,Math.min(14,(pw*(gaps.length?gaps[0]:7*864e5)/(t1-t0))*0.62));
+  var _gapMed=(function(){ if(!gaps.length) return 7*864e5; var g2=gaps.slice().sort(function(x2,y2){ return x2-y2; }); return g2[Math.floor(g2.length/2)]; })();
+  var bw=Math.max(3,Math.min(26,(pw*_gapMed/(t1-t0))*0.66));   /* ★中央値ギャップ基準（週足/月足でも適正幅） */
   var y0=YR(Math.max(rmn,Math.min(0,rmx)));
   pts.forEach(function(p){ var x=X(p[0]), y=YR(p[1]);
     var top=Math.min(y,y0), hgt=Math.max(1,Math.abs(y-y0));
@@ -4611,6 +4612,24 @@ function drawDual(){
     var dpath=spw.map(function(p,i){ return (i?"L":"M")+X(p[0]).toFixed(1)+" "+YL(p[1]).toFixed(1); }).join(" ");
     g+="<path d=\""+dpath+"\" fill=\"none\" stroke=\"#e9eef5\" stroke-width=\"1.7\"/>";
   }
+  /* ★S&P500 200日移動平均（黄色・左軸） */
+  try{
+    var _all=sp.slice().sort(function(x3,y3){ return x3[0]<y3[0]?-1:1; });
+    var _ma=[], _sum=0;
+    for(var _i=0;_i<_all.length;_i++){
+      _sum+=_all[_i][1];
+      if(_i>=200) _sum-=_all[_i-200][1];
+      if(_i>=199) _ma.push([_all[_i][0], _sum/200]);
+    }
+    var _mw=_ma.filter(function(p){ return p[0]>=(d0||pts[0][0])&&p[0]<=(d1||pts[pts.length-1][0]); });
+    if(_mw.length>1){
+      var _mp=_mw.map(function(p,i){ return (i?"L":"M")+X(p[0]).toFixed(1)+" "+YL(p[1]).toFixed(1); }).join(" ");
+      g+="<path class=\"ma200\" d=\""+_mp+"\" fill=\"none\" stroke=\"#ffeb3b\" stroke-width=\"1.6\"/>";
+      window.__MA200={n:_mw.length,last:+_mw[_mw.length-1][1].toFixed(2),src:_all.length};
+    } else { window.__MA200={n:0}; }
+  }catch(e){}
+  /* 凡例（MA200） */
+  g+="<text x=\""+(L+6)+"\" y=\""+(T+26)+"\" fill=\"#ffeb3b\" font-size=\"11\" font-weight=\"700\">S&amp;P500 200日移動平均</text>";
   /* 横軸（VIX営業日ベース・端は必ず表示） */
   var vix=(SENTD.daily.VIX&&SENTD.daily.VIX.pts)||[];
   var days=vix.map(function(p){ return p[0]; }).filter(function(dd){ return dd>=(d0||pts[0][0])&&dd<=(d1||pts[pts.length-1][0]); });

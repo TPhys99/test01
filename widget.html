@@ -244,7 +244,7 @@ body{
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-12-17-0219";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
+const BUILD="v2026-12-17-0407";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
@@ -1331,8 +1331,14 @@ function pccBuild(){
 /* 主系：1リクエストで約3年分 */
 async function fetchPccBulk(){
   const u="https://www.thetrading.tools/data/cboe_putcall/put_call_ratio.json";
-  let r=await fetchDirect(u,2500);
-  if(!r.body) r=await fetchWithJina(u,5000,8000);
+  let r=await fetchDirect(u,12000);
+  if(!r.body) r=await fetchWithJina(u,7000,12000);
+  if(!r.body){   /* ★2026-12-17: 大容量JSON(1MB級)は直fetchがCORS/時間切れになりやすい → 公開プロキシを順に試す（日次が疎になる原因の根治） */
+    var _px=["https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
+             "https://api.allorigins.win/raw?url="+encodeURIComponent(u),
+             "https://corsproxy.io/?url="+encodeURIComponent(u)];
+    for(var _pi=0;_pi<_px.length&&!r.body;_pi++){ try{ var _rr=await fetch(_px[_pi]); if(_rr&&_rr.ok){ var _tx=await _rr.text(); if(_tx&&_tx.indexOf('"raw"')>=0) r={body:_tx}; } }catch(eP){} }
+  }
   if(!r.body) return 0;
   let j=null; try{ j=jsonOf(r.body); }catch(e){}
   if(!j || !j.raw){ try{ const t=textOf(r.body); j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1)); }catch(e){ j=null; } }
@@ -2758,11 +2764,19 @@ function show(pi,fromUser){
 
   if(!PERIODS[pi]) return;   /* ★不正index保険 */
   CUR=pi;
+  /* ★2026-12-17 根本修正: センチメント表示中に期間タブを押すと、切替は走るがオーバーレイが閉じず
+     「タブに移行しない」ように見えていた。show() 自身で必ず閉じる（CUR確定後に閉じることで、
+     表示状態のMutationObserverが走っても切替先タブが正しく点灯する）。 */
+  try{ var _sv0=document.getElementById("sentview");
+    if(_sv0&&_sv0.style.display==="block"){ _sv0.style.display="none"; window.__SENT_OPEN=0;
+      var _wp0=document.getElementById("wrap"); if(_wp0) _wp0.style.display="";
+      var _jp0=document.getElementById("jump"); if(_jp0) _jp0.style.display=""; } }catch(e0){}
   setTimeout(function(){ try{ sentSyncUI(); }catch(e){} },0);
   const p=PERIODS[pi];
   try{ if(fromUser) location.hash=p.id; else history.replaceState(null,"","#"+p.id); }catch(e){}
   document.title=p.label+"｜"+BASE_TITLE;
   renderNav();
+  try{ if(typeof wTabs==="function") wTabs(); }catch(eW){}   /* ★widgetの期間タブ帯もCUR確定後に再描画（点灯欠け防止） */
 /* ★初期ページ=市場センチメント: sentToggle 定義後（末尾script）で実行するため 2759 行から移動 */
   window.scrollTo(0,0);
   try{ maybeFillDec(); }catch(e){}
@@ -3885,7 +3899,7 @@ var st=document.createElement("style");
 st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 2px;font-size:18px;line-height:1.15;color:#e9eef5;font-weight:700}#sentview .lv{flex:1 1 auto;min-width:0;width:auto;text-align:left;font-size:18px;line-height:1.15;font-weight:700;white-space:normal;overflow-wrap:normal;word-break:normal;max-width:100%}#sentview .dt{font-size:15px;font-weight:400;color:#9aa4b2;margin:0 0 0 6px;white-space:nowrap}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;flex:0 0 auto;min-width:0;max-width:100%}#sentview .sc .hd .dt{margin-left:0}#sentview .sc .aleg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}#sentview .sc .a2v{display:inline-flex;align-items:center;gap:5px;font-size:18px;font-weight:700;color:#e9eef5}#sentview .sc .a2v i{width:9px;height:9px;border-radius:2px;display:inline-block}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .sc .sub2{flex:0 0 auto;font-size:10.5px;color:#9aa4b2;line-height:1.35;margin:1px 0 6px;padding:0}#sentview .sc .tf-ctl{flex:0 0 auto}#sentview .sc .chart-head{flex:0 0 auto}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-12-17-0219: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-12-17-0407: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -3939,7 +3953,14 @@ async function loadCNN(){
     pts=pts.filter(function(p){ return p&&cnnSan(p[1])!=null; });   /* ★0〜100の点だけ採用 */
     if(!pts.length) return;
     var cc=pts.map(function(p){ return [p[0],+p[1],+p[1],+p[1],+p[1]]; });   /* ★CNNは日ごとに一意の数字 → そのままライン表示（合成ローソク・バーチャート化を解消） */
-    var cur=SENTD.daily.CNNF; if(cur&&cur.pts&&cur.pts.length>cc.length) return;   /* ★既存の表示をより少ないデータで上書きしない（劣化防止） */
+    var cur=SENTD.daily.CNNF;
+    if(cur&&cur.pts&&cur.pts.length){   /* ★2026-12-17 根本修正: 点数比較でなく「日付」で統合。新データが短くても最新日なら採用（古いキャッシュが残る不具合の根治） */
+      var _newLast=cc[cc.length-1][0], _oldLast=cur.pts[cur.pts.length-1][0];
+      if(_newLast<_oldLast) return;   /* 完全に古いデータだけ拒否 */
+      var _m={}; cur.pts.forEach(function(p){ if(p&&p[0]) _m[p[0]]=p; });
+      cc.forEach(function(p){ _m[p[0]]=p; });   /* 同日は新データ優先 */
+      cc=Object.keys(_m).sort().map(function(k){ return _m[k]; });
+    }
     meta.last=cc[cc.length-1][4]; meta.asof=cc[cc.length-1][0];   /* ★表示値は必ず取得データの最新close（古いprevious_*を掴まない） */
     SENTD.cnn=meta; SENTD.daily.CNNF={pts:cc,view:{i0:0,i1:0,auto:true,tf:"d"}}; sentRender(); sentCacheSave(); }
   var mirrorApplied=false, realApplied=false;
@@ -4411,7 +4432,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-12-17-0219: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-12-17-0407: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }
@@ -4814,7 +4835,7 @@ function drawIC(key){
       g+="<rect x=\""+(x-bw2/2).toFixed(1)+"\" y=\""+yTop.toFixed(1)+"\" width=\""+bw2.toFixed(1)+"\" height=\""+Math.max(1,yN2-yTop).toFixed(1)+"\" fill=\"#e05252\" shape-rendering=\"crispEdges\"/>";
     });
   } else {
-    var flat=vis.length>0&&(vis.every(function(p){ return isFinite(p[4])&&p[1]===p[2]&&p[2]===p[3]&&p[3]===p[4]; })||key==="CNNF");   /* ★CNN・ブルベアは常にライン＋×印（1点でも非同値が混ざるとローソクに落ちていた） */
+    var flat=vis.length>0&&(vis.every(function(p){ return isFinite(p[4])&&p[1]===p[2]&&p[2]===p[3]&&p[3]===p[4]; })||key==="CNNF"||key==="PCC");   /* ★PCCは日次1値の系列なのでローソクではなく折れ線で描く */   /* ★CNN・ブルベアは常にライン＋×印（1点でも非同値が混ざるとローソクに落ちていた） */
     var pts2=vis.map(function(p,i){ return [X(i),Y(p[4]),p]; }).filter(function(q){ return isFinite(q[1]); });
     if(flat){   /* ★CNN等の「一意の数字」はローソクでなくラインで結ぶ（実機指摘のバーチャート化を解消） */
       g+="<polyline points=\""+pts2.map(function(q){ return q[0].toFixed(1)+","+q[1].toFixed(1); }).join(" ")+"\" fill=\"none\" stroke=\"#4aa3ff\" stroke-width=\"1.8\"/>";
@@ -4874,7 +4895,7 @@ function drawIC(key){
   /* ★右軸=S&P500（CNN/VIX/US10Y=白 #e9eef5 ／ AAII②=黄 #ffeb3b）＋縦軸タイトル（セクションタイトルと同サイズ13px） */  if(_du){
     var _sptf=(d.view&&d.view.tf)||"d";
     var _ltc=(key==="CNNF")?"#4aa3ff":"#2e9e5b";   /* ★CNN=折れ線色／他はBBARと同じ緑 */
-    var _lt=(key==="CNNF")?"CNN Fear & Greed Index":(key==="VIX")?"VIX指数":(key==="US10Y")?"米国10年債利回り":"AAIIセンチメント";
+    var _lt=(key==="CNNF")?"CNN Fear & Greed Index":(key==="VIX")?"VIX指数":(key==="US10Y")?"米国10年債利回り":(key==="PCC")?"プット/コールレシオ":"AAIIセンチメント";
     var _spAll2=(SENTD.sp&&SENTD.sp.pts)||[];
     var _spw2=sentAggSeries(_spAll2,_sptf).filter(function(p){ return p&&p[0]>=_w0d&&p[0]<=_w1d&&isFinite(+p[1]); });
     var _maw2=sentMA200(_spAll2,_sptf).filter(function(p){ return p&&p[0]>=_w0d&&p[0]<=_w1d&&isFinite(+p[1]); });

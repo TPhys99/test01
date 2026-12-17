@@ -244,7 +244,7 @@ body{
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-12-17-0504";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
+const BUILD="v2026-12-18-0216";   /* 日本時間(JST)基準。旧buildの"0446"はUTC表記だった */
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
@@ -282,6 +282,67 @@ const ADJ=["SHY","IEF","TLT","AGG","BND","TIP","HYG","DVY"];
    日足から月末終値を作り、定義を「NY引けの最終営業日」に統一する。 */
 const FXSET={"DX-Y.NYB":1,"JPY=X":1,"EURUSD=X":1,"USDINR=X":1,"INRJPY=X":1};
 /* 金利はYahooでは取れないため各国の一次情報源から取得（値は利回り水準・％） */
+/* ★2026-12-18 抜本対策: 米国2年/10年は米財務省CSVが一次ソースだが、
+   ブラウザからは CORS 非対応（ACAOヘッダ無し）＋中継の r.jina.ai が401・CORSプロキシが520/521で全滅し、
+   ほぼ全タブで「取得できません」になっていた。⇒ 財務省CSVから作った月次系列を静的スナップショットとして同梱し、
+   取得できた実データがあればそれを優先（上書き）する二段構えにする。 */
+window.USY_STATIC="2023-09-29,5.03;2023-10-31,5.07;2023-11-30,4.73;2023-12-29,4.23;2024-01-31,4.27;2024-02-29,4.64;2024-03-28,4.59;2024-04-30,5.04;2024-05-31,4.89;2024-06-28,4.71;2024-07-31,4.29;2024-08-30,3.91;2024-09-30,3.66;2024-10-31,4.16;2024-11-29,4.13;2024-12-31,4.25;2025-01-31,4.22;2025-02-28,3.99;2025-03-31,3.89;2025-04-30,3.60;2025-05-30,3.89;2025-06-30,3.72;2025-07-31,3.94;2025-08-29,3.59;2025-09-30,3.60;2025-10-31,3.60;2025-11-28,3.47;2025-12-31,3.47;2026-01-30,3.52;2026-02-27,3.38;2026-03-31,3.79;2026-04-30,3.88;2026-05-29,3.98;2026-06-30,4.14;2026-07-31,4.28;2026-08-31,4.34;2026-09-30,4.88;2026-10-30,4.56;2026-11-30,4.74;2026-12-16,4.71";
+window.USY_STATIC10="2023-09-29,4.59;2023-10-31,4.88;2023-11-30,4.37;2023-12-29,3.88;2024-01-31,3.99;2024-02-29,4.25;2024-03-28,4.20;2024-04-30,4.69;2024-05-31,4.51;2024-06-28,4.36;2024-07-31,4.09;2024-08-30,3.91;2024-09-30,3.81;2024-10-31,4.28;2024-11-29,4.18;2024-12-31,4.58;2025-01-31,4.58;2025-02-28,4.24;2025-03-31,4.23;2025-04-30,4.17;2025-05-30,4.41;2025-06-30,4.24;2025-07-31,4.37;2025-08-29,4.23;2025-09-30,4.16;2025-10-31,4.11;2025-11-28,4.02;2025-12-31,4.18;2026-01-30,4.26;2026-02-27,3.97;2026-03-31,4.30;2026-04-30,4.40;2026-05-29,4.45;2026-06-30,4.44;2026-07-31,4.75;2026-08-31,4.75;2026-09-30,5.29;2026-10-30,4.94;2026-11-30,4.93;2026-12-16,4.90";
+function usStaticApply(){
+  try{
+    var m2=String(window.USY_STATIC||"").split(";").filter(Boolean).map(function(r){var c=r.split(",");return [c[0],parseFloat(c[1])];}).filter(function(p){return /^\d{4}-\d{2}-\d{2}$/.test(p[0])&&isFinite(p[1]);});
+    var m10=String(window.USY_STATIC10||"").split(";").filter(Boolean).map(function(r){var c=r.split(",");return [c[0],parseFloat(c[1])];}).filter(function(p){return /^\d{4}-\d{2}-\d{2}$/.test(p[0])&&isFinite(p[1]);});
+    function put(tk,arr){
+      if(!arr.length) return;
+      var want=(typeof YR!=="undefined")?(YR-2)+"-06":null;
+      var cur=CDATA[tk];
+      var have=(cur&&cur.map)?Object.keys(cur.map).length:0;
+      if(cur&&cur.map&&/^\d{4}-\d{2}$/.test((cur.asof||"").slice(0,7))&&have>=30&&(!want||cur.map[want]!==undefined)) return;   /* 実データが十分なら触らない */
+      var dd={}; arr.forEach(function(p){ dd[p[0]]=p[1]; });
+      if(cur&&cur.map){ Object.keys(cur.map).forEach(function(k){ var v=cur.map[k]; if(isFinite(v)) dd[k.slice(0,7)+"-01"]=v; }); }   /* 既存の実値があれば優先 */
+      var o=monthlyFromDaily(dd); if(!o) return;
+      o.static=1; CDATA[tk]=o;
+    }
+    put("US2Y",m2); put("US10Y",m10);
+    try{ if(typeof recomputeReal==="function") recomputeReal(); }catch(e1){}
+  }catch(e){}
+}
+function usParseCsv(txt,d2,d10){
+  if(!txt) return 0;
+  var n=0, mode=null, i2=-1, i10=-1, lines=String(txt).split(/\r?\n/);
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i]; if(!line||!line.trim()) continue;
+    var c=parseCsvLine(line);
+    if(mode===null){
+      if(c[0]==="Date"){ var a=c.indexOf("2 Yr"), b=c.indexOf("10 Yr"); if(a>=0&&b>=0){ i2=a;i10=b;mode="tr"; } continue; }
+      if(c[0]==="observation_date"||c[0]==="DATE"){ var x=c.indexOf("DGS2"), y2=c.indexOf("DGS10"); if(x>=0&&y2>=0){ i2=x;i10=y2;mode="fred"; } continue; }
+      continue;
+    }
+    var dk=null;
+    if(mode==="tr"){ var m=c[0].match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) dk=m[3]+"-"+pad2(m[1])+"-"+pad2(m[2]); }
+    else if(/^\d{4}-\d{2}-\d{2}$/.test(c[0])) dk=c[0];
+    if(!dk) continue;
+    var va=parseFloat(c[i2]), vb=parseFloat(c[i10]);
+    if(isFinite(va)){ d2[dk]=va; n++; }
+    if(isFinite(vb)){ d10[dk]=vb; n++; }
+  }
+  return n;
+}
+/* 財務省CSVの取得経路を多段化（直fetch→jina→公開プロキシ→FRED） */
+async function fetchTreasuryCsv(yy){
+  var u="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"+yy+"/all?type=daily_treasury_yield_curve&field_tdr_date_value="+yy+"&_format=csv";
+  try{ var r0=await fetchDirect(u,6000); if(r0&&r0.body&&r0.body.indexOf("10 Yr")>=0) return r0; }catch(e0){}
+  try{ var r1=await fetchWithJina(u,4000,9000); if(r1&&r1.body&&r1.body.indexOf("10 Yr")>=0) return r1; }catch(e1){}
+  var px=["https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),"https://api.allorigins.win/raw?url="+encodeURIComponent(u)];
+  for(var i=0;i<px.length;i++){ try{ var x=await fetch(px[i]); if(x&&x.ok){ var t=await x.text(); if(t&&t.indexOf("10 Yr")>=0) return {body:t}; } }catch(e2){} }
+  return {body:null};
+}
+async function fetchFredCsv(){
+  var u="https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10";
+  try{ var r=await fetch(u); if(r&&r.ok){ var t=await r.text(); if(t&&t.indexOf("DGS2")>=0) return {body:t}; } }catch(e){}
+  try{ var r2=await fetchWithJina(u,4000,9000); if(r2&&r2.body&&r2.body.indexOf("DGS2")>=0) return r2; }catch(e2){}
+  return {body:null};
+}
 const RATEKEYS=["US2Y","US10Y","JP2Y","JP10Y","IN2Y","IN10Y","CN2Y","CN10Y","EU2Y","EU10Y",
  "DE2Y","DE10Y","GB2Y","GB10Y","BR10Y","KR2Y","KR10Y"];
 /* 実質金利＝10年名目国債利回り − 消費者物価上昇率（世界銀行・年次） */
@@ -2457,6 +2518,7 @@ function recomputeReal(){
   });
 }
 async function fetchRates(prog){
+  try{ usStaticApply(); }catch(eUS){}   /* ★needsRates より前に静的スナップショットで埋める（未取得扱い＝値が隠れるのを防ぐ） */
   const y=YR, rn=needsRates(), jobs=[];
   markPend(rn,true);
   if(!INF_DONE) jobs.push((async function(){ await fetchInf(); prog(); })());
@@ -2465,7 +2527,7 @@ async function fetchRates(prog){
   /* ===== 実測が速い順に発射（速い取得元が予算を先に確保する） =====
   /* [1] 米財務省 200〜470ms */
   /* 米国：財務省 日次利回り曲線（CORS可）。2025年・2026年の2本を並列取得（gzipで各200ms程度） */
-  if(rn.indexOf("US2Y")>=0||rn.indexOf("US10Y")>=0){
+  if(rn.indexOf("US2Y")>=0||rn.indexOf("US10Y")>=0||(CDATA.US2Y&&CDATA.US2Y.static)||(CDATA.US10Y&&CDATA.US10Y.static)){
     jobs.push((async function(){
       try{
         const d2={},d10={};
@@ -2473,7 +2535,7 @@ async function fetchRates(prog){
         const PK="ytd_tr_v1_";
         const res=await Promise.all([y-1,y].map(function(yy){
           if(yy<y){ try{ const c=localStorage.getItem(PK+yy); if(c) return {status:200,body:c}; }catch(e){} }
-          return fetchWithJina("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"+yy+"/all?type=daily_treasury_yield_curve&field_tdr_date_value="+yy+"&_format=csv",3000,8000)
+          return fetchTreasuryCsv(yy)
             .then(function(x){
               if(x.body && yy<y){ try{ localStorage.setItem(PK+yy,x.body); }catch(e){} }
               return x;
@@ -2481,6 +2543,7 @@ async function fetchRates(prog){
         }));
         res.forEach(function(r){
           if(!r.body) return;
+          try{ usParseCsv(r.body,d2,d10); }catch(eP){}
           let i2=-1,i10=-1;
           r.body.split(/\r?\n/).forEach(function(line){
             if(!line.trim()) return;
@@ -2494,7 +2557,9 @@ async function fetchRates(prog){
             if(isFinite(b)) d10[k]=b;
           });
         });
+        if(!Object.keys(d2).length||!Object.keys(d10).length){ try{ var _fr=await fetchFredCsv(); if(_fr&&_fr.body) usParseCsv(_fr.body,d2,d10); }catch(eFr){} }
         setRate("US2Y",monthlyFromDaily(d2),"米財務省"); setRate("US10Y",monthlyFromDaily(d10),"米財務省");
+        try{ if(CDATA.US2Y) delete CDATA.US2Y.static; if(CDATA.US10Y) delete CDATA.US10Y.static; }catch(eSt){}
       }catch(e){}
       prog();
     })());
@@ -2955,8 +3020,7 @@ async function usYearFill(){
   if(CDATA["US2Y"]&&CDATA["US2Y"].map&&CDATA["US2Y"].map[(YR-2)+"-06"]!==undefined) return true;
   const u="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"+(YR-1)
         +"/all?type=daily_treasury_yield_curve&field_tdr_date_value="+(YR-1)+"&_format=csv";
-  let r=await fetchDirect(u,4000);
-  if(!r.body) r=await fetchWithJina(u,4000,9000);
+  let r=await fetchTreasuryCsv(YR-1);
   if(!r.body) return false;
   const d2={},d10={}; let i2=-1,i10=-1,got=false;
   textOf(r.body).split(/\r?\n/).forEach(function(line){
@@ -3900,7 +3964,7 @@ var st=document.createElement("style");
 st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 2px;font-size:18px;line-height:1.15;color:#e9eef5;font-weight:700}#sentview .lv{flex:1 1 auto;min-width:0;width:auto;text-align:left;font-size:18px;line-height:1.15;font-weight:700;white-space:normal;overflow-wrap:normal;word-break:normal;max-width:100%}#sentview .dt{font-size:15px;font-weight:400;color:#9aa4b2;margin:0 0 0 6px;white-space:nowrap}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;flex:0 0 auto;min-width:0;max-width:100%}#sentview .sc .hd .dt{margin-left:0}#sentview .sc .aleg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}#sentview .sc .a2v{display:inline-flex;align-items:center;gap:5px;font-size:18px;font-weight:700;color:#e9eef5}#sentview .sc .a2v i{width:9px;height:9px;border-radius:2px;display:inline-block}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .sc .sub2{flex:0 0 auto;font-size:10.5px;color:#9aa4b2;line-height:1.35;margin:1px 0 6px;padding:0}#sentview .sc .tf-ctl{flex:0 0 auto}#sentview .sc .chart-head{flex:0 0 auto}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-12-17-0504: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-12-18-0216: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -4433,7 +4497,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-12-17-0504: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-12-18-0216: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }

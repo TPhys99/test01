@@ -254,7 +254,7 @@ footer b{color:var(--tx)}
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-12-23-0200";
+const BUILD="v2026-12-23-0340";
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
 /* items: [表示名, ティッカー, 強調(任意 "hl"), 分配金込み(任意 "dv")] */
@@ -359,6 +359,9 @@ const REALKEYS=["USRR","JPRR","INRR","CNRR","EURRR","DERR","GBRR","BRRR","KRRR"]
 const REALMAP={"USRR":["US10Y","USA"],"JPRR":["JP10Y","JPN"],"INRR":["IN10Y","IND"],"CNRR":["CN10Y","CHN"],
  "EURRR":["EU10Y","EMU"],"DERR":["DE10Y","DEU"],"GBRR":["GB10Y","GBR"],"BRRR":["BR10Y","BRA"],"KRRR":["KR10Y","KOR"]};
 const INF={};
+/* ★CPI（World Bank FP.CPI.TOTL.ZG）静的スナップショット。api.worldbank.org は ACAO ヘッダ無しで
+   ブラウザ直取得が CORS で失敗し、プロキシも全滅すると INF が空のまま＝実質金利9行が「取得中…」で固まる。 */
+window.CPI_STATIC="USA,2024,2.95;JPN,2025,3.17;IND,2025,2.40;CHN,2025,0.06;EMU,2025,2.47;DEU,2025,2.17;GBR,2025,3.88;BRA,2025,5.02;KOR,2025,2.12";
 function isRate(tk){ return RATEKEYS.indexOf(tk)>=0 || REALKEYS.indexOf(tk)>=0; }
 const RATEDEFS={
  "US2Y":"米国2年国債利回り（米国財務省の日次利回り曲線）。","US10Y":"米国10年国債利回り（米国財務省の日次利回り曲線）。",
@@ -2483,10 +2486,28 @@ function rateTO(tk,src,def){ const p=RATE_PLAN[tk]; if(!p) return def;
 
 /* 世界銀行のCPI上昇率（年次・CORS可・実測319ms）。実質金利の算出に使う */
 let INF_DONE=false;
+async function infStaticApply(){
+  try{
+    var s=String(window.CPI_STATIC||""); if(!s) return;
+    s.split(";").forEach(function(row){ var c=row.split(","); if(c.length<3) return;
+      var cc=c[0].trim(), yy=parseInt(c[1],10), vv=parseFloat(c[2]);
+      if(!cc||!isFinite(yy)||!isFinite(vv)) return;
+      var cur=INF[cc];
+      if(!cur||!isFinite(cur.v)) INF[cc]={v:vv,y:yy,static:1};
+    });
+  }catch(e){}
+}
 async function fetchInf(){
   if(INF_DONE) return;
+  /* ★静的CPIを先に適用して実質金利を即組み立てる（実データが届いたら上書き） */
+  infStaticApply();
+  try{ recomputeReal(); }catch(e0){}
   const u="https://api.worldbank.org/v2/country/USA;JPN;IND;CHN;EMU;DEU;GBR;BRA;KOR/indicator/FP.CPI.TOTL.ZG?format=json&per_page=200&date=2021:2026";
-  const r=await fetchWithJina(u,4000,8000);
+  var r=await fetchWithJina(u,6000,9000);
+  if(!r.body){
+    var px=["https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),"https://api.allorigins.win/raw?url="+encodeURIComponent(u)];
+    for(var i=0;i<px.length;i++){ try{ var x=await fetch(px[i]); if(x&&x.ok){ var t=await x.text(); if(t&&t.indexOf("FP.CPI")>=0){ r={body:t}; break; } } }catch(e2){} }
+  }
   if(!r.body) return;
   let j=null; try{ j=jsonOf(r.body); }catch(e){}
   if(!j && r.body.indexOf("[")>=0){ try{ j=JSON.parse(r.body.slice(r.body.indexOf("["),r.body.lastIndexOf("]")+1)); }catch(e){} }
@@ -3853,7 +3874,7 @@ var st=document.createElement("style");
 st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 2px;font-size:18px;line-height:1.15;color:#e9eef5;font-weight:700}#sentview .lv{flex:1 1 auto;min-width:0;width:auto;text-align:left;font-size:18px;line-height:1.15;font-weight:700;white-space:normal;overflow-wrap:normal;word-break:normal;max-width:100%}#sentview .dt{font-size:15px;font-weight:400;color:#9aa4b2;margin:0 0 0 6px;white-space:nowrap}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;flex:0 0 auto;min-width:0;max-width:100%}#sentview .sc .hd .dt{margin-left:0}#sentview .sc .aleg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}#sentview .sc .a2v{display:inline-flex;align-items:center;gap:5px;font-size:18px;font-weight:700;color:#e9eef5}#sentview .sc .a2v i{width:9px;height:9px;border-radius:2px;display:inline-block}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .sc .sub2{flex:0 0 auto;font-size:10.5px;color:#9aa4b2;line-height:1.35;margin:1px 0 6px;padding:0}#sentview .sc .tf-ctl{flex:0 0 auto}#sentview .sc .chart-head{flex:0 0 auto}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-12-23-0200: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-12-23-0340: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -4386,7 +4407,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-12-23-0200: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-12-23-0340: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }

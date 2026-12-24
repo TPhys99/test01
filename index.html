@@ -208,7 +208,7 @@ footer b{color:var(--tx)}
 .subh:first-child{margin-top:2px}
 </style>
 </head>
-<body class="boot">
+<body class="boot"><script>try{window.__INIT_HASH=decodeURIComponent((location.hash||"").replace("#",""));}catch(e){window.__INIT_HASH="";}</script>
 <style id="bootmask">body.boot #wrap,body.boot #pnav,body.boot #tabs,body.boot #jump{visibility:hidden!important}body.boot #sentview{visibility:visible}</style>
 <header>
   <h1>各国名目・実質金利・指数・債券・コモディティ・暗号通貨まとめ</h1>
@@ -254,7 +254,7 @@ footer b{color:var(--tx)}
 
 <script>
 /* ビルド番号：納品物の版を画面でも確認できるようにする */
-const BUILD="v2026-12-23-0340";
+const BUILD="v2026-12-25-0330";
 try{ document.addEventListener("DOMContentLoaded",function(){ var e=document.getElementById("bld"); if(e) e.textContent=BUILD; }); }catch(e){}
 /* ================= 構成（銘柄リストのみ。数値は埋め込まず、開いた時点で取得） ================= */
 /* items: [表示名, ティッカー, 強調(任意 "hl"), 分配金込み(任意 "dv")] */
@@ -362,6 +362,30 @@ const INF={};
 /* ★CPI（World Bank FP.CPI.TOTL.ZG）静的スナップショット。api.worldbank.org は ACAO ヘッダ無しで
    ブラウザ直取得が CORS で失敗し、プロキシも全滅すると INF が空のまま＝実質金利9行が「取得中…」で固まる。 */
 window.CPI_STATIC="USA,2024,2.95;JPN,2025,3.17;IND,2025,2.40;CHN,2025,0.06;EMU,2025,2.47;DEU,2025,2.17;GBR,2025,3.88;BRA,2025,5.02;KOR,2025,2.12";
+/**
+ * 同梱スナップショットの鮮度監視（v2026-12-25追加）: 古くなったら画面下部に明示する。
+ */
+window.STATIC_FRESHNESS=function(){
+  try{
+    function lastDate(s){ var a=String(s||"").split(";").filter(Boolean); return a.length? String(a[a.length-1].split(",")[0]) : ""; }
+    function days(d){ var t=Date.parse(d+"T00:00:00Z"); if(!isFinite(t)) return 9999; return Math.floor((Date.now()-t)/864e5); }
+    var items=[], lim=5;
+    var a1=lastDate(window.SP_STATIC), a2=lastDate(window.USY_STATIC10), a3=lastDate(window.USY_STATIC);
+    if(a1&&days(a1)>lim) items.push("S&P500 "+a1);
+    if(a2&&days(a2)>lim) items.push("米国債 "+a2);
+    if(a3&&days(a3)>lim&&a3!==a2) items.push("米国2年 "+a3);
+    var cy=new Date().getFullYear()-1, oldCpi=0;
+    String(window.CPI_STATIC||"").split(";").forEach(function(r){ var c=r.split(","); if(c.length>=2&&parseInt(c[1],10)<cy) oldCpi++; });
+    if(oldCpi>0) items.push("CPI("+oldCpi+"か国が前年以前)");
+    window.__STALE=items;
+    if(!items.length) return;
+    var d=document.getElementById("stalenote");
+    if(!d){ d=document.createElement("div"); d.id="stalenote"; d.style.cssText="font-size:10px;line-height:1.6;color:#ffb74d;margin-top:6px"; var sn=document.getElementById("srcnote"); if(sn&&sn.parentNode) sn.parentNode.insertBefore(d,sn); else document.body.appendChild(d); }
+    d.textContent="⚠ 同梱スナップショットが古くなっています（"+items.join(" / ")+"）。外部取得ができない環境ではこの時点の値を表示します（"+new Date().toLocaleDateString("ja-JP")+" 判定）。";
+  }catch(e){}
+};
+setTimeout(window.STATIC_FRESHNESS,1500);
+setTimeout(window.STATIC_FRESHNESS,6000);
 function isRate(tk){ return RATEKEYS.indexOf(tk)>=0 || REALKEYS.indexOf(tk)>=0; }
 const RATEDEFS={
  "US2Y":"米国2年国債利回り（米国財務省の日次利回り曲線）。","US10Y":"米国10年国債利回り（米国財務省の日次利回り曲線）。",
@@ -2686,7 +2710,8 @@ async function fetchRates(prog){
 /* ================= 監視役（フェイルセーフ）=================
    環境によって Cache API が固まる/壊れた応答を返す場合に備え、
    データが1件も取れていなければキャッシュ層を捨てて素の fetch で取り直す。 */
-function watchdog(ms){
+function watchdog(ms,depth){
+  depth=depth||0;
   setTimeout(function(){
     var n=0; try{ ALL.forEach(function(t){ if(CDATA[t]) n++; }); }catch(e){}
     if(n>0) return;                       /* 取得できているなら何もしない */
@@ -2694,7 +2719,7 @@ function watchdog(ms){
     try{ ALL.forEach(function(t){ delete TRIED[t]; }); }catch(e){}
     try{ FETCHING=false; }catch(e){}
     try{ ensureData(); }catch(e){}
-    watchdog(6000);                       /* それでも駄目なら更に6秒後にもう一度 */
+    if(depth<3&&!document.hidden) watchdog(6000,depth+1);   /* ★上限3回（永久ループ防止） */
   },ms);
 }
 async function ensureData(){
@@ -3871,10 +3896,10 @@ try{
 /* ===== v1730: 市場センチメント（独立タブ・実数値トレンド表示） ===== */
 (function(){
 var st=document.createElement("style");
-st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 2px;font-size:18px;line-height:1.15;color:#e9eef5;font-weight:700}#sentview .lv{flex:1 1 auto;min-width:0;width:auto;text-align:left;font-size:18px;line-height:1.15;font-weight:700;white-space:normal;overflow-wrap:normal;word-break:normal;max-width:100%}#sentview .dt{font-size:15px;font-weight:400;color:#9aa4b2;margin:0 0 0 6px;white-space:nowrap}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;flex:0 0 auto;min-width:0;max-width:100%}#sentview .sc .hd .dt{margin-left:0}#sentview .sc .aleg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}#sentview .sc .a2v{display:inline-flex;align-items:center;gap:5px;font-size:18px;font-weight:700;color:#e9eef5}#sentview .sc .a2v i{width:9px;height:9px;border-radius:2px;display:inline-block}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .sc .sub2{flex:0 0 auto;font-size:10.5px;color:#9aa4b2;line-height:1.35;margin:1px 0 6px;padding:0}#sentview .sc .tf-ctl{flex:0 0 auto}#sentview .sc .chart-head{flex:0 0 auto}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
+st.textContent="#sentview{display:none;background:#0b0e12;color:#e9eef5;padding:8px 10px 24px}#sentview h2{font-size:16px;margin:0 0 2px}#sentview .sub{font-size:12px;color:#c3ccd8;margin:0 0 8px}#sentview .sb{cursor:pointer;border:1px solid #3a434e;border-radius:12px;padding:3px 12px;font-size:11.5px;color:#9aa4b2;display:inline-block}#sentview .sc{background:#12161c;border:1px solid #232a32;border-radius:8px;padding:8px 10px;margin:0;display:flex;flex-direction:column}#sentview .sc h3{margin:0 0 2px;font-size:18px;line-height:1.15;color:#e9eef5;font-weight:700}#sentview .lv{flex:1 1 auto;min-width:0;width:auto;text-align:left;font-size:18px;line-height:1.15;font-weight:700;white-space:normal;overflow-wrap:normal;word-break:normal;max-width:100%color:#e9eef5}#sentview .dt{font-size:15px;font-weight:400;color:#9aa4b2;margin:0 0 0 6px;white-space:nowrap}#sentview .wait{color:#9aa4b2;font-size:12px;padding:20px 0;text-align:center}#sentbody{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-rows:1fr;gap:12px;align-items:stretch}\n@media(max-width:900px){\n#sentbody{grid-template-columns:1fr}\n#sentview{max-width:100vw;overflow-x:hidden}\n#sentview .sc{max-width:100%;min-width:0;overflow:hidden}\n#sentview svg{max-width:100%;height:auto}\n.acard{max-width:100%;overflow-x:auto}\n.arow{max-width:100%}\n.wrap{grid-template-columns:1fr!important}\nhtml,body{max-width:100vw;overflow-x:hidden}\n}#sentview svg{width:100%;height:auto;display:block}#sentview .tf-ctl{display:flex;gap:4px;margin:0 0 6px}#sentview .tf-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:2px 9px;font-size:11px;cursor:pointer}#sentview .tf-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}#sentview .cwrap{position:relative;display:flex;flex-direction:column}#sentview .ic-ctl{position:static;display:flex;justify-content:flex-end;gap:4px;margin:0 0 2px;order:-1}#sentview .sc .arow{flex:1;min-height:20px}#sentview .sc .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;flex:0 0 auto;min-width:0;max-width:100%}#sentview .sc .hd .dt{margin-left:0}#sentview .sc .aleg{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}#sentview .sc .a2v{display:inline-flex;align-items:center;gap:5px;font-size:18px;font-weight:700;color:#e9eef5}#sentview .sc .a2v i{width:9px;height:9px;border-radius:2px;display:inline-block}#sentview .sc .cwrap{flex:1 1 auto;min-height:0;display:flex}#sentbody .sc .cwrap svg{width:100%;height:100%;display:block}#sentview .sc .sub2{flex:0 0 auto;font-size:10.5px;color:#9aa4b2;line-height:1.35;margin:1px 0 6px;padding:0}#sentview .sc .tf-ctl{flex:0 0 auto}#sentview .sc .chart-head{flex:0 0 auto}#sentview .chart-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 4px}#sentview .chart-head .tf-ctl{margin:0}#sentview .chart-head .ic-ctl{margin:0;order:0}#sentview .ic-ctl button{background:#12161c;border:1px solid #3a434e;color:#9aa4b2;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}#sentview .ic-ctl button.on{background:#0f3d6d;color:#ffd97a;border-color:#6cb6ff;font-weight:bold}.acard{background:#fff;border-radius:8px;padding:10px 12px;color:#222;font-size:11px}.aleg{display:flex;gap:12px;margin:0 0 6px;font-size:11px;color:#e9eef5}.aleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:middle}.aleg1{color:#333}.aleg1 span{color:#333}.arow{display:flex;align-items:center;margin:4px 0}.adate{width:96px;color:#555;font-size:10px}.abar{flex:1;display:flex;height:20px;border-radius:3px;overflow:hidden}.abar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;min-width:0;overflow:hidden}.abull{background:#2e9e5b}.aneu{background:#9e9e9e}.abear{background:#e05252}.ahd{font-size:10px;color:#888;letter-spacing:.05em;margin:10px 0 2px}.abtn{display:inline-block;background:#06c;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;text-decoration:none;margin-top:10px}";
 st.textContent+"@media(max-width:900px){#sentbody .sc{height:auto}}";
 document.head.appendChild(st);
-/* v2026-12-23-0340: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
+/* v2026-12-25-0330: タブ本体はrenderNav（index）／wTabs（widget）が生成。クリックは文書レベルの委譲で処理 */
 var b=document.getElementById("sentbtn");   /* 宣言復元: sentToggle内の .on 付与で使用 */
 var v=document.createElement("div"); v.id="sentview"; document.body.appendChild(v);
 (function(){ var w=document.getElementById("wrap"); if(w&&w.parentNode) w.parentNode.insertBefore(v,w); })();   /* タブバーを残して本文と入れ替える */
@@ -4139,7 +4164,7 @@ async function loadBBAR(){
 window.__AAIILOG=window.__AAIILOG||[];
 function aaLog(src,ok,note){ try{ window.__AAIILOG.push({src:src,ok:!!ok,note:(note==null?"":(""+note)).slice(0,70),t:Date.now()}); }catch(e){} }
 function loadXLSXCb(cb){ if(window.XLSX) return cb(); var done=false,fin=function(){ if(done) return; done=true; cb(); };
-  try{ var sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload=fin; sc.onerror=fin; document.head.appendChild(sc); setTimeout(fin,9000); }catch(e){ fin(); } }
+  try{ var sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"; sc.crossOrigin="anonymous";  sc.onload=fin; sc.onerror=fin; document.head.appendChild(sc); setTimeout(fin,9000); }catch(e){ fin(); } }
 async function fetchBufAny(u,ms){
   function sig(){ try{ var c=new AbortController(); setTimeout(function(){ try{c.abort();}catch(e){} },ms||15000); return c.signal; }catch(e){ return undefined; } }
   async function one(url,tag){
@@ -4289,7 +4314,7 @@ async function loadAAII2(){
   /* Wayback Machine（AAII公式xlsのアーカイブ・2026-11-19スナップショット実測200・archive.orgはCORS許可）:
      BIFFバイナリをSheetJS（jsDelivr CDN遅延読込）で解析し全期間の週次系列を取得（2025-06〜2026-06の穴を埋める） */
   try{
-    if(!window.XLSX){ await new Promise(function(res){ var sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload=res; sc.onerror=res; document.head.appendChild(sc); setTimeout(res,6000); }); }
+    if(!window.XLSX){ await new Promise(function(res){ var sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"; sc.crossOrigin="anonymous";  sc.onload=res; sc.onerror=res; document.head.appendChild(sc); setTimeout(res,6000); }); }
     if(window.XLSX){
       var wba=await fetch("https://archive.org/wayback/available?url=www.aaii.com/files/surveys/sentiment.xls");
       if(wba.ok){
@@ -4407,7 +4432,7 @@ function sentEnsure(){
   loadDaily().then(sentRender).catch(sentRender);
   loadAAII2().then(sentRender).catch(sentRender);
 }
-/* ---- v2026-12-23-0340: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
+/* ---- v2026-12-25-0330: 日次2年データ＋インタラクティブチャート（ドラッグ移動・ホイール拡大縮小・Auto縦軸フィット） ---- */
 async function loadDaily(){
   var CY=(typeof YR!=="undefined")?YR:(new Date()).getFullYear();
   function mk(key){ var o=SENTD.daily[key]||(SENTD.daily[key]={pts:[],err:0}); if(!o.view) o.view={i0:0,i1:0,auto:true}; return o; }
@@ -4491,7 +4516,7 @@ function syncViews(srcKey){
     var vw=src.view, pts=src.pts, n=pts.length;
     if(!(vw.i1>vw.i0)) return;
     var parr=src.__pdraw||pts;   /* 操作元の表示配列（パディング含む）から日付を読む */
-    SENTWIN.d0=parr[Math.min(parr.length-1,vw.i0)][0]; SENTWIN.d1=parr[Math.min(parr.length-1,vw.i1-1)][0];
+    if(!window.__SENT_KEEP){ SENTWIN.d0=parr[Math.min(parr.length-1,vw.i0)][0]; SENTWIN.d1=parr[Math.min(parr.length-1,vw.i1-1)][0]; }
     var vD=SENTD.daily.VIX; if(vD&&vD.pts&&vD.pts.length>1){ var gMax=vD.pts[vD.pts.length-1][0]; if(SENTWIN.d1>gMax) SENTWIN.d1=gMax; if(SENTWIN.d0>gMax) SENTWIN.d0=gMax; }
     var gMin3=new Date(Date.now()-3*365*864e5).toISOString().slice(0,10); if(SENTWIN.d0<gMin3) SENTWIN.d0=gMin3; if(new Date(SENTWIN.d1)-new Date(SENTWIN.d0)>3*365*864e5) SENTWIN.d0=new Date(new Date(SENTWIN.d1).getTime()-3*365*864e5).toISOString().slice(0,10);   /* ★過去3年より前は表示しない */   /* 操作チャートの窓の日付で全体を更新 */
     window.__SENT_OPSRC=null;   /* ★操作元も共通窓に再マップする（旧viewの取り残しを根絶） */
@@ -5126,7 +5151,7 @@ function attachIC(key){
     if(_dd>0&&_maxD){ var _lim=(new Date(_maxD+"T00:00:00Z").getTime()-new Date(SENTWIN.d1+"T00:00:00Z").getTime()); if(_dd>_lim) _dd=Math.max(0,_lim); }   /* ★右端で窓幅が縮むのを防止（移動のみ） */
     SENTWIN.d0=new Date(new Date(SENTWIN.d0+"T00:00:00Z").getTime()+_dd).toISOString().slice(0,10);
     SENTWIN.d1=new Date(new Date(SENTWIN.d1+"T00:00:00Z").getTime()+_dd).toISOString().slice(0,10);
-    window.__SENT_USER=1; window.__SENT_OPSRC=null; sentRedrawAll();
+    window.__SENT_KEEP=1; window.__SENT_USER=1; window.__SENT_OPSRC=null; try{ sentRedrawAll(); }finally{ window.__SENT_KEEP=0; }
   },{passive:false});
 }
 document.addEventListener("click",function(e){
@@ -5229,7 +5254,7 @@ function sentRender(){
   var _cnv=cnnSan(cn.last);
   if(_cnv==null&&cd2&&cd2.pts){ for(var _ci=cd2.pts.length-1;_ci>=0;_ci--){ var _cv=cnnSan(cd2.pts[_ci][4]); if(_cv!=null){ _cnv=_cv; break; } } }
   var _cnAs=(cn.asof&&/\d{4}-\d{2}-\d{2}/.test(String(cn.asof)))? String(cn.asof) : ((cd2&&cd2.pts&&cd2.pts.length)? cd2.pts[cd2.pts.length-1][0] : "");   /* ★asof欠落時は系列末尾日で補完 */
-  sec_CNN=sect("CNN Fear & Greed Index",((_cnv!=null?fmtV(_cnv):(cn.err?"取得できません":"取得中…"))),("＠"+sentDF(_cnAs)),cnBody);
+  sec_CNN=sect("CNN Fear & Greed Index",((_cnv!=null?fmtV(_cnv):(cn.err?"取得できません":"取得中…"))),((_cnAs)?("＠"+sentDF(_cnAs)):""),cnBody);
   var bb=SENTD.bbar||{}, bd=SENTD.daily.BBAR;
   var bbBody;
   if(bd&&bd.pts&&bd.pts.length>1){
@@ -5253,16 +5278,16 @@ function sentRender(){
           +'<span class="a2v"><i class="aneu"></i>Neutral '+Math.round(_n9)+'%</span>'
           +'<span class="a2v"><i class="abear"></i>Bearish '+Math.round(_s9)+'%</span>';   /* ★整数表示（四捨五入） */
     } }
-  sec_AAII2=sect("AAIIセンチメント②",(_a2tv||"取得中…"),("＠"+sentDF(_a2last?_a2last[0]:"")),aa2Body,true);   /* ★HTML描画 */
+  sec_AAII2=sect("AAIIセンチメント②",(_a2tv||"取得中…"),((_a2last?_a2last[0]:"")?("＠"+sentDF(_a2last?_a2last[0]:"")):""),aa2Body,true);   /* ★HTML描画 */
   /* ★見出し: 左軸=S&P500数値 / 右軸=ブルベア比率数値（内訳としてBULLS・BEARS） */
   /* ★2026-12-16: 2行目=「比率（BULLS ○% / BEARS ○%）＠調査日」のみ。S&P500表記は削除、BULLS/BEARS/比率は整数 */
   var _bbR=(bb.bulls!=null&&bb.bears!=null&&isFinite(+bb.bulls)&&isFinite(+bb.bears))? (Math.round(+bb.bulls)-Math.round(+bb.bears)) : null;
   var _bbT=(_bbR!=null? ((_bbR>=0?"+":"−")+Math.abs(_bbR)+"%（BULLS "+Math.round(+bb.bulls)+"% / BEARS "+Math.round(+bb.bears)+"%）") : (bb.err?"取得できません":"取得中…"));
-  sec_BBAR=sect("ブルベア比率",_bbT,("＠"+sentDF(bb.asof)),bbBody,false);
+  sec_BBAR=sect("ブルベア比率",_bbT,((bb.asof)?("＠"+sentDF(bb.asof)):""),bbBody,false);
   ["VIX","PCC","US10Y"].forEach(function(key){
     var nm=(key==="VIX")?"VIX（恐怖指数）":(key==="PCC"?"プット/コールレシオ":"米国10年債利回り");
     var tk=(key==="VIX")?"^VIX":key, c=CDATA[tk]||{}, d=SENTD.daily[key];
-    var lv=(typeof c.last==="number")?fmtV(c.last):((d&&d.pts.length)?fmtV(d.pts[d.pts.length-1][4]):"取得中…");
+    var lv=(typeof c.last==="number")?fmtV(c.last):((d&&d.pts.length)?fmtV(d.pts[d.pts.length-1][4]):((d&&d.err)?"取得できません":"取得中…"));
     var _asl=[]; if(c.asof) _asl.push(String(c.asof).slice(0,10)); if(d&&d.pts&&d.pts.length){ var _ldp=String(d.pts[d.pts.length-1][0]).slice(0,10); if(_ldp!==_asl[0]) _asl.push(_ldp); }
     _asl=_asl.filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x); }).sort();
     var asof=_asl.length? _asl[_asl.length-1] : "";   /* ★複合日付は最新1日のみ（YYYY/MM/DD 単一） */
@@ -5273,7 +5298,7 @@ function sentRender(){
           +"<div class=\"cwrap\"><div id=\"ch_"+key+"\"></div>"
           +"</div>";
     } else body="<div class=\"wait\">"+(d&&d.err?"取得できません":"取得中…（過去3年分の日次データ）")+"</div>";
-    if(key==="VIX"){ sec_VIX=sect(nm,lv,("＠"+sentDF(asof)),body); } else if(key==="PCC"){ sec_PCC=sect(nm,lv,("＠"+sentDF(asof)),body); } else { sec_US10Y=sect(nm,lv,("＠"+sentDF(asof)),body); }
+    if(key==="VIX"){ sec_VIX=sect(nm,lv,((asof)?("＠"+sentDF(asof)):""),body); } else if(key==="PCC"){ sec_PCC=sect(nm,lv,((asof)?("＠"+sentDF(asof)):""),body); } else { sec_US10Y=sect(nm,lv,((asof)?("＠"+sentDF(asof)):""),body); }
   });
   var aa=SENTD.aaii||{};
   var aaBody="", aaLV="", aaAS="";
@@ -5343,7 +5368,7 @@ try{ var __sk=document.createElement("style"); __sk.textContent="@keyframes skp{
 }
 document.addEventListener("click",function(){ setTimeout(sentSyncUI,0); setTimeout(sentSyncUI,80); setTimeout(sentSyncUI,300); },true);
 try{ window.__SENTDBG={ win:function(){ return {d0:SENTWIN.d0,d1:SENTWIN.d1}; }, zoom:function(f){ sentZoomWin(f); }, open:function(){ return !!window.__SENT_OPEN; } }; }catch(eD){}   /* ★グローバル露出（初期オープンから参照可能に） */
-try{ if(!/[?&#]sent=0/.test(location.search+location.hash)) setTimeout(function(){ try{ var sv=document.getElementById("sentview"); if(sv&&sv.style.display!=="block") sentToggle(); }catch(e){} try{ document.body.classList.remove("boot"); }catch(e){} },0); }catch(e){}   /* ★初期ページを市場センチメントに（定義後・700ms） */
+try{ setTimeout(function(){ var _hs=location.search, _h=String(window.__INIT_HASH||""); var _noSent=/[?&#]sent=0/.test(_hs+(_h?("#"+_h):"")), _yesSent=/[?&]sent=1/.test(_hs)||_h==="sent=1"; var _pi=-1; try{ _pi=PERIODS.findIndex(function(p){ return p.id===_h&&!p.off; }); }catch(e){} var _tabHash=/^(s\d+|defs)$/.test(_h)||_pi>=0; if(!_noSent&&(_yesSent||!_tabHash)){ try{ var sv=document.getElementById("sentview"); if(sv&&sv.style.display!=="block") sentToggle(); }catch(e){} } else if(!_noSent&&_pi>=0){ try{ show(_pi,false); }catch(e){} } try{ document.body.classList.remove("boot"); }catch(e){} },0); }catch(e){}
 document.addEventListener("click",function(e){ var t=e.target&&e.target.closest?e.target.closest("#sentbtn"):null; if(t){ e.preventDefault(); sentToggle(); } });
 try{ if(/[?&#]sent=1/.test(location.search+location.hash)) setTimeout(function(){ try{ sentToggle(); }catch(e){} },400); }catch(e){}
 setTimeout(function(){ try{ sentEnsure(); }catch(e){} },50);   /* 先行取得: ページ読み込み直後から準備し、タブを開いてから2秒以内に表示 */
@@ -5351,7 +5376,7 @@ function fixSentSel(){ var sv=document.getElementById("sentview"); if(!sv||sv.st
   document.querySelectorAll("#pnav a.on,#tabs button.on").forEach(function(x){ if(x&&x.id!=="sentbtn") x.classList.remove("on"); });   /* sentbtn自身は剥がさない（無限発火防止） */
   var sb=document.getElementById("sentbtn"); if(sb&&!sb.classList.contains("on")) sb.classList.add("on"); }   /* 変化がある時だけ付与（MutationObserver無限ループ対策） */
 ["pnav","tabs"].forEach(function(id){ var el=document.getElementById(id); if(el&&window.MutationObserver) new MutationObserver(function(){ try{ fixSentSel(); }catch(e){} }).observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]}); });
-window.addEventListener("hashchange",function(){ var el=document.getElementById("sentview"); if(el&&el.style.display==="block"){ el.style.display="none"; var w=document.getElementById("wrap"); if(w) w.style.display=""; var sb=document.getElementById("sentbtn"); if(sb) sb.classList.remove("on"); var wj=document.getElementById("jump"); if(wj) wj.style.display=""; try{ renderNav(); }catch(e2){} try{ wTabs(); }catch(e3){} } });   /* 他タブクリックでセンチメントを閉じる */
+window.addEventListener("hashchange",function(){ var el=document.getElementById("sentview"); if(el&&el.style.display==="block"){ el.style.display="none"; window.__SENT_OPEN=0; var w=document.getElementById("wrap"); if(w) w.style.display=""; var sb=document.getElementById("sentbtn"); if(sb) sb.classList.remove("on"); var wj=document.getElementById("jump"); if(wj) wj.style.display=""; var _hi=fromHash(); if(_hi>=0&&_hi!==CUR){ try{ show(_hi,false); }catch(e4){} } else { try{ renderNav(); }catch(e2){} try{ wTabs(); }catch(e3){} } } });   /* 他タブクリックでセンチメントを閉じる（__SENT_OPENも戻す） */
 })();
 
 </script>
